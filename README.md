@@ -1,3 +1,38 @@
+# buddycon-firmware
+
+> **This is a fork of [MegaCadeDev/OGX-Mini-2026](https://github.com/MegaCadeDev/OGX-Mini-2026) with one specific addition: buddy controller support for accessibility co-op gaming.**
+
+## What this fork adds
+
+A **Raspberry Pi Pico 2 W** connects via USB to a Nintendo Switch 2 dock and presents as a single wired Pro Controller. Two Bluetooth controllers pair to the Pico simultaneously — one for the primary player (the **little buddy**), one for a helper player (the **big buddy**). Either player can contribute any input at any time.
+
+**Merge rules:**
+- **Buttons:** OR — if either player presses a button, it registers
+- **D-pad:** big buddy wins when active, otherwise little buddy (prevents conflicting directions)
+- **Sticks:** big buddy wins when outside deadzone, otherwise little buddy
+- **Triggers:** max of both players
+
+The intended use case is accessibility gaming — a less experienced or limited-mobility player (little buddy) plays with help from a more experienced player (big buddy) who can step in on any input without taking full control away.
+
+## Hardware
+
+- Raspberry Pi Pico 2 W (RP2350 + CYW43439 Bluetooth)
+- USB-C cable from Pico to Switch 2 dock
+- Two Bluetooth Classic HID controllers (tested: DualShock 4, 8BitDo in Android/DInput mode)
+
+## Setup
+
+1. Build with `OGXM_BOARD=PI_PICO2W` and `MAX_GAMEPADS=2` (see build instructions below)
+2. Flash the `.uf2` to the Pico via BOOTSEL
+3. Connect the Pico's USB-C to the Switch 2 dock
+4. Switch to Switch Pro Controller output mode: hold **Start + D-pad Down** for 3 seconds on a paired controller
+5. Pair the little buddy's controller first, then the big buddy's controller on a separate boot
+6. On subsequent boots both controllers reconnect automatically and inputs merge immediately
+
+> **Pairing note:** Two controllers cannot be paired simultaneously during initial setup due to CYW43439 radio constraints. Pair them one at a time across separate boots. After both are stored, simultaneous reconnection works reliably on every boot.
+
+---
+
 # OGX-Mini 2026
 
 **Support development** — If this firmware helps you, consider **[donating on Ko-fi](https://ko-fi.com/megacadedev)**. Contributions go toward testing and adding support for **more boards and controllers** so the project can grow for everyone.
