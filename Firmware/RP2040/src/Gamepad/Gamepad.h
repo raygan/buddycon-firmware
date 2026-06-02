@@ -188,6 +188,23 @@ public:
         return pad_in;
     }
 
+    // Inject a pre-merged PadIn from Core0 (buddy merge). Must not be called from Core1.
+    inline void push_pad_in(const PadIn& p)
+    {
+        mutex_enter_blocking(&pad_in_mutex_);
+        if (pad_in_count_ < PAD_IN_QUEUE_SIZE) {
+            pad_in_queue_[pad_in_tail_] = p;
+            pad_in_tail_ = (pad_in_tail_ + 1) % PAD_IN_QUEUE_SIZE;
+            pad_in_count_++;
+        } else {
+            pad_in_head_ = (pad_in_head_ + 1) % PAD_IN_QUEUE_SIZE;
+            pad_in_queue_[pad_in_tail_] = p;
+            pad_in_tail_ = (pad_in_tail_ + 1) % PAD_IN_QUEUE_SIZE;
+        }
+        new_pad_in_.store(true);
+        mutex_exit(&pad_in_mutex_);
+    }
+
     inline PadOut get_pad_out()
     {
         mutex_enter_blocking(&pad_out_mutex_);

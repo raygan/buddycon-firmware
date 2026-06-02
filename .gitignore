@@ -18,6 +18,9 @@ Firmware/external/pico-sdk
 Firmware/external/picotool
 Tools/dvd-dongle-rom.bin
 
+# macOS
+.DS_Store
+
 # Python
 **/__pycache__/
 *.py[cod]

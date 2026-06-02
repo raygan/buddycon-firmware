@@ -27,6 +27,7 @@
 #include "Bluepad32/Bluepad32.h"
 #include "BLEServer/BLEServer.h"
 #include "Gamepad/Gamepad.h"
+#include "Gamepad/BuddyMerge.h"
 #include "TaskQueue/TaskQueue.h"
 
 #if defined(CONFIG_EN_USB_HOST)
@@ -564,9 +565,16 @@ void pico_w::run() {
             if (loop_count != 0 && (loop_count % 10000u) == 0)
                 OGXM_LOG("PicoW run: main loop psx_device_poll tick " + std::to_string(loop_count) + "\n");
         }
-        for (uint8_t i = 0; i < MAX_GAMEPADS; ++i) {
-            device_driver->process(i, _gamepads[i]);
+#if MAX_GAMEPADS > 1
+        {
+            Gamepad::PadIn p0 = _gamepads[0].get_pad_in();
+            Gamepad::PadIn p1 = _gamepads[1].get_pad_in();
+            _gamepads[0].push_pad_in(buddy_merge(p0, p1));
+            device_driver->process(0, _gamepads[0]);
         }
+#else
+        device_driver->process(0, _gamepads[0]);
+#endif
         bluepad32::process_pending_adaptive_triggers();
         if (!wii_mode) {
             if (tud_mounted() && !mounted_logged) {

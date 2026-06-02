@@ -40,6 +40,8 @@ apply_lib_patches(${EXTERNAL_DIR})
 set(SOURCES_BOARD 
     ${SRC}/main.cpp
 
+    ${SRC}/Gamepad/BuddyMerge.cpp
+
     ${SRC}/OGXMini/OGXMini.cpp
     ${SRC}/OGXMini/Board/Standard.cpp
     ${SRC}/OGXMini/Board/PicoW.cpp

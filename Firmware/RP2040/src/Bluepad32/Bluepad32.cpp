@@ -406,8 +406,14 @@ static uni_error_t device_ready_cb(uni_hid_device_t* device) {
 #endif
 #if defined(CONFIG_TARGET_PICO_W)
     if (gap_get_connection_type(device->conn.handle) == GAP_CONNECTION_ACL) {
-        uni_bt_bredr_scan_stop();
-        gap_advertisements_enable(0);
+        int acl_connected = 0;
+        for (int i = 0; i < MAX_GAMEPADS; ++i) {
+            if (bt_devices_[i].connected) ++acl_connected;
+        }
+        if (acl_connected >= MAX_GAMEPADS) {
+            uni_bt_bredr_scan_stop();
+            gap_advertisements_enable(0);
+        }
     }
 #endif
     const uint32_t tnow = to_ms_since_boot(get_absolute_time());
